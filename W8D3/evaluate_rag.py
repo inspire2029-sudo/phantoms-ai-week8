@@ -197,6 +197,7 @@ def write_csv(rows: list[dict[str, Any]], path: Path) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate the PHANTOMS RAG pipeline against its 20-question golden set.")
     parser.add_argument("--top-k", default="3,5", help="Comma-separated top-k configurations; default: 3,5")
+    parser.add_argument("--manual-labels", type=Path, help="Previously completed manual_review CSV")
     args = parser.parse_args()
     configurations = [int(value.strip()) for value in args.top_k.split(",") if value.strip()]
     if len(configurations) < 2 or any(value < 1 for value in configurations):
@@ -212,6 +213,26 @@ def main() -> int:
         all_rows.extend(rows)
         summaries.append(summarize(rows, top_k))
 
+    human_agreement = None
+    if args.manual_labels:
+        labels_path = args.manual_labels.expanduser().resolve()
+        with labels_path.open(newline="", encoding="utf-8-sig") as handle:
+            labels = {(row["config"], row["id"]): row for row in csv.DictReader(handle)}
+        compared = []
+        for row in all_rows:
+            human = labels.get((row["config"], row["id"]), {})
+            row["manual_correctness"] = human.get("manual_correctness", "").strip().lower()
+            row["manual_faithfulness"] = human.get("manual_faithfulness", "").strip().lower()
+            row["manual_notes"] = human.get("manual_notes", "")
+            if row["manual_correctness"] in {"correct", "partial", "incorrect"}:
+                compared.append(row)
+        agreement_count = sum(row["manual_correctness"] == row["llm_correctness"] for row in compared)
+        human_agreement = {
+            "labeled_answers": len(compared),
+            "exact_agreement_count": agreement_count,
+            "exact_agreement_rate": round(agreement_count / len(compared), 4) if compared else None,
+        }
+
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     detail_path = RESULTS_DIR / f"evaluation_{stamp}.csv"
     summary_path = RESULTS_DIR / f"summary_{stamp}.json"
@@ -224,8 +245,12 @@ def main() -> int:
         "embedding_model": rag.EMBED_MODEL,
         "llm_model": rag.OLLAMA_MODEL,
         "summaries": summaries,
+        "human_vs_llm_exact_agreement": human_agreement,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     write_csv(all_rows, review_path)
+
+    if human_agreement is not None:
+        print(f"\n[HUMAN vs LLM] exact agreement: {human_agreement['exact_agreement_count']}/{human_agreement['labeled_answers']} = {human_agreement['exact_agreement_rate']}")
 
     print("\n=== COMPARISON ===")
     print("| Config | Retrieval Hit Rate | Correct I don't know | LLM correct | LLM faithful |")
@@ -248,7 +273,7 @@ def main() -> int:
     print(f"\n[RESULTS] {detail_path}")
     print(f"[SUMMARY] {summary_path}")
     print(f"[MANUAL REVIEW] {review_path}")
-    print("[NOTE] املأ أعمدة manual_correctness وmanual_faithfulness وmanual_notes بعد مراجعة الإجابات.")
+    print("[NOTE] املأ أعمدة manual_correctness وmanual_faithfulness وmanual_notes، ثم مرر الملف المكتمل باستخدام --manual-labels.")
     return 0
 
 
