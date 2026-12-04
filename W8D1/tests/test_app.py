@@ -7,6 +7,13 @@ from fastapi import HTTPException
 from W8D1 import app as app_module
 
 
+def test_expand_query_first_layer_singular_includes_specific_evidence() -> None:
+    terms = app_module.expand_query("إيه اسم الطبقة الأولى في معمارية المنظومة؟")
+
+    assert {"airframe", "power", "mechanics"}.issubset(terms)
+    assert "sensors" not in terms
+
+
 def test_empty_question_returns_validation_error() -> None:
     with pytest.raises(HTTPException) as error:
         app_module.ask(app_module.AskRequest(question="   "))
