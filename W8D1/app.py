@@ -130,7 +130,20 @@ def expand_query(question: str) -> set[str]:
     terms = hybrid_tokens(question)
     normalized = question.lower()
 
-    if any(word in normalized for word in ("الطبقات", "طبقات", "layers")):
+    # Handle singular and plural Arabic phrasing. The first-layer query is
+    # intentionally expanded with its own evidence terms instead of all ten
+    # layers, which would dilute lexical overlap for a direct question.
+    first_layer_phrases = (
+        "الطبقة الأولى", "الطبقه الاولى", "اول طبقة", "أول طبقة",
+        "first layer", "layer one",
+    )
+    if any(phrase in normalized for phrase in first_layer_phrases):
+        terms.update(hybrid_tokens(
+            "Airframe Power Mechanics الهيكل الطاقة الميكانيكا الطبقة الأولى"
+        ))
+    elif any(word in normalized for word in (
+        "الطبقة", "طبقة", "الطبقات", "طبقات", "layer", "layers"
+    )):
         terms.update(hybrid_tokens(
             "الطبقات العشر Airframe Power Mechanics Sensors Payload "
             "Flight Control Navigation Localization Communications "
