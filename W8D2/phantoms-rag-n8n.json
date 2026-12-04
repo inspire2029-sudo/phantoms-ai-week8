@@ -1,0 +1,276 @@
+{
+  "name": "Phantoms RAG - n8n Webhook Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "phantoms-rag-question",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -900,
+        100
+      ],
+      "webhookId": "9f7e3a10-4b6c-4a1d-8e2f-7a9b1c2d0001"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/ask",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { question: $('Webhook').first().json.body.question } }}",
+        "options": {
+          "timeout": 610000
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0002",
+      "name": "Call W8D1 RAG API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -640,
+        100
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0003",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "answered",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0004",
+      "name": "Is status answered?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -380,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.status, answer: $json.answer, sources: $json.sources } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0005",
+      "name": "Respond - Answered",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -100,
+        -40
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const result = $input.first().json;\nconst webhook = $('Webhook').first().json;\nconst question = webhook.body?.question ?? '';\nconst record = {\n  timestamp: new Date().toISOString(),\n  question,\n  status: result.status ?? 'not_found',\n  answer: result.answer ?? '',\n  sources: result.sources ?? [],\n};\nconst line = JSON.stringify(record) + '\\n';\nconst encoded = Buffer.from(line, 'utf8').toString('base64');\nreturn [{\n  json: { ...record, log_saved_candidate: true },\n  binary: {\n    data: {\n      data: encoded,\n      mimeType: 'application/x-ndjson',\n      fileName: 'not_found_questions.jsonl',\n    },\n  },\n}];"
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0006",
+      "name": "Prepare not_found log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -100,
+        220
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "/home/aya_hassan/Projects/phantoms-ai-week8/n8n-data/not_found_questions.jsonl",
+        "dataPropertyName": "data",
+        "options": {
+          "append": true
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0007",
+      "name": "Append question to local log",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        180,
+        220
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'not_found', message: 'هنراجع سؤالك', logged: true } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0008",
+      "name": "Respond - Review queued",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        460,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'not_found', message: 'هنراجع سؤالك، لكن تعذر تسجيل السؤال في ملف المتابعة.', logged: false } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0009",
+      "name": "Respond - Logging unavailable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        460,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'error', message: 'تطبيق RAG غير متاح حاليًا. تأكدي إنه شغال على localhost:8000 ثم حاولي تاني.' } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0010",
+      "name": "Respond - RAG unavailable",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -380,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Call W8D1 RAG API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call W8D1 RAG API": {
+      "main": [
+        [
+          {
+            "node": "Is status answered?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - RAG unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is status answered?": {
+      "main": [
+        [
+          {
+            "node": "Respond - Answered",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare not_found log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare not_found log": {
+      "main": [
+        [
+          {
+            "node": "Append question to local log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Logging unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append question to local log": {
+      "main": [
+        [
+          {
+            "node": "Respond - Review queued",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond - Logging unavailable",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  },
+  "staticData": null,
+  "tags": [],
+  "active": false,
+  "versionId": "7d2a1a10-6c18-4f4a-9a8b-4e8e1f2d0011",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
