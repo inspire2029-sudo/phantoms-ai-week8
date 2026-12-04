@@ -12,3 +12,6 @@ data/*.pdf
 .env
 .env.*
 !.env.example
+
+# Local n8n review log (contains user questions)
+n8n-data/*.jsonl
