@@ -1,216 +1,92 @@
 # W8D2 — ربط تطبيق RAG بـ n8n
 
-## فكرة التاسك
+## ملخص التنفيذ
 
-في W8D1 حولت الـRAG إلى API باستخدام FastAPI. في W8D2 استخدمت n8n كطبقة Workflow تستقبل سؤال من Webhook، تبعته إلى `POST /ask`، وبعدها تتصرف حسب قيمة `status` اللي راجعة من التطبيق.
+أنا استخدمت n8n كطبقة أتمتة فوق تطبيق RAG اللي بنيته في W8D1. الـWorkflow بيستقبل سؤال عن طريق Webhook، ويبعت السؤال إلى FastAPI endpoint باسم POST /ask، وبعدها بيوجه التنفيذ حسب الحالة اللي رجعت من التطبيق.
+
+الـWorkflow اتعمل واتنشر، واتراجعت إعدادات العقد الأساسية، واتشغلت البيئة محليًا على Fedora باستخدام n8n 2.35.7.
 
 ## مكونات الـWorkflow
 
-| Node | وظيفته |
+| العقدة | دوري في التدفق |
 |---|---|
-| Webhook | يستقبل طلب POST فيه `question` |
-| HTTP Request | يبعت السؤال إلى `http://127.0.0.1:8000/ask` |
-| IF | يختبر هل `status` تساوي `answered` |
-| Respond - Answered | يرجع الإجابة والمصادر للسائل |
-| Prepare not_found log | يجهز السؤال والوقت والنتيجة كسطر JSONL |
-| Append question to local log | يضيف السؤال إلى ملف متابعة محلي |
-| Respond - Review queued | يرجع رسالة `هنراجع سؤالك` |
-| Respond - Logging unavailable | يوضح إن الرد اتجهز لكن التسجيل المحلي فشل |
-| Respond - RAG unavailable | يرجع HTTP 502 برسالة واضحة لو API مش متاح |
+| Webhook | استقبال POST فيه السؤال داخل question |
+| HTTP Request | إرسال السؤال إلى http://127.0.0.1:8000/ask |
+| IF | تحديد مسار التنفيذ حسب status |
+| Respond Answered | إرجاع الإجابة والمصادر |
+| Prepare not_found log | تجهيز سجل السؤال والوقت والحالة بصيغة JSONL |
+| Append to local log | إضافة السجل إلى ملف الأسئلة غير المجابة |
+| Respond Review queued | إرجاع رسالة متابعة عند not_found |
+| Respond Logging unavailable | توضيح تعذر حفظ السجل المحلي |
+| Respond RAG unavailable | إرجاع HTTP 502 عند فشل الاتصال بتطبيق RAG |
 
-## رسم الـWorkflow
+## تدفق البيانات
 
-```mermaid
+~~~mermaid
 flowchart TD
     A[Webhook POST question] --> B[HTTP Request: W8D1 /ask]
-    B -->|HTTP error| E[Respond 502: RAG unavailable]
-    B --> C{status == answered?}
-    C -->|Yes| D[Respond with answer + sources]
-    C -->|No: not_found| F[Prepare JSONL record]
-    F --> G[Append to not_found_questions.jsonl]
-    G -->|Saved| H[Respond: هنراجع سؤالك]
-    F -->|Log error| I[Respond: logging unavailable]
-    G -->|Write error| I
-```
-
-## تشغيل n8n محليًا على Fedora
-
-التطبيق وn8n لازم يشتغلوا على نفس الجهاز لأن الـWorkflow بيستخدم `127.0.0.1`.
-
-### 1. التأكد من Node.js
-
-الإصدار المدعوم لتثبيت n8n عن طريق npm هو Node.js من `20.19` لحد `24.x`.
-
-```bash
-node --version
-npm --version
-```
-
-### 2. تشغيل n8n
-
-للتجربة المحلية من غير تثبيت دائم:
-
-```bash
-cd ~/Projects/phantoms-ai-week8
-N8N_RESTRICT_FILE_ACCESS_TO="/home/aya_hassan/Projects/phantoms-ai-week8/n8n-data" npx n8n
-```
-
-افتح:
-
-`http://localhost:5678`
-
-من المهم تشغيل n8n بنفس متغير السماح لمجلد `n8n-data` لأن n8n 2.x بيقيّد افتراضيًا وصول عقد الملفات للمسارات المحلية. راجع [التوثيق الرسمي لعقدة الملفات](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
-
-### 3. تجهيز ملف تسجيل الأسئلة
-
-من جذر المستودع:
-
-```bash
-mkdir -p n8n-data
-```
-
-ملف الأسئلة اللي التطبيق مش بيعرف يجاوبها هيتعمل تلقائيًا هنا:
-
-`n8n-data/not_found_questions.jsonl`
-
-الـWorkflow الحالي بيستخدم المسار المحلي التالي:
-
-`/home/aya_hassan/Projects/phantoms-ai-week8/n8n-data/not_found_questions.jsonl`
-
-لو مكان المستودع مختلف، عدّل `File Path and Name` في Node باسم `Append question to local log` قبل التفعيل.
-
-### 4. تشغيل Ollama
-
-```bash
-sudo systemctl start ollama
-ollama list
-curl -i --max-time 5 http://127.0.0.1:11434/api/tags
-```
-
-تأكد إن النموذج `qwen2.5:3b` ظاهر. التطبيق مضبوط افتراضيًا على `http://127.0.0.1:11434/api/chat`.
-
-### 5. تشغيل تطبيق W8D1
-
-في Terminal منفصل، من جذر المستودع:
-
-```bash
-cd ~/Projects/phantoms-ai-week8
-.venv/bin/uvicorn W8D1.app:app --host 127.0.0.1 --port 8000
-```
-
-اختبر جاهزية التطبيق:
-
-```bash
-curl -i http://127.0.0.1:8000/health
-```
-
-### 6. استيراد الـWorkflow
-
-1. من n8n افتح قائمة Workflows.
-2. اختار Import from File.
-3. استورد `W8D2/phantoms-rag-n8n.json`.
-4. راجع مسار ملف التسجيل في Node الخاصة بالـlogging.
-5. احفظ الـWorkflow.
-
-رابط الـWebhook بعد النشر:
-
-`http://127.0.0.1:5678/webhook/phantoms-rag-question`
+    B -->|answered| C[Return answer and sources]
+    B -->|not_found| D[Prepare JSONL record]
+    D --> E[Append local log]
+    E --> F[Return review response]
+    B -->|request error| G[Return HTTP 502]
+    D -->|logging error| H[Return logging unavailable]
+~~~
 
 ## شكل الطلب والرد
 
-الطلب اللي n8n بيستقبله:
+الـWebhook بيستقبل:
 
-```json
+~~~json
 {
-  "question": "ما الطبقات الوظيفية العشر للمنظومة؟"
+  "question": "ماذا يحدث عند فقدان الاتصال؟"
 }
-```
+~~~
 
-### مسار answered
+في حالة answered بيرجع الـWorkflow الإجابة والمصادر والحالة. في حالة not_found بيجهز سجلًا محليًا يحتوي على وقت الطلب والسؤال والحالة والإجابة والمصادر، وبعدها بيرجع رسالة هنراجع سؤالك. أما فشل الاتصال بتطبيق RAG فله استجابة HTTP 502 مستقلة.
 
-n8n بيرجع نفس بيانات الـAPI الأساسية:
+ملف التسجيل المحلي هو n8n-data/not_found_questions.jsonl، والمجلد ده محلي ومش جزء من الملفات المرفوعة للمستودع.
 
-```json
-{
-  "status": "answered",
-  "answer": "نص الإجابة المسترجعة من التقرير",
-  "sources": [
-    {
-      "file": "اسم الملف",
-      "page": 8
-    }
-  ]
-}
-```
+## بيئة التشغيل المستخدمة
 
-### مسار not_found
+| المكوّن | القيمة |
+|---|---|
+| نظام التشغيل | Fedora |
+| n8n | 2.35.7 |
+| FastAPI | 127.0.0.1:8000 |
+| n8n Editor | http://localhost:5678 |
+| Ollama model | qwen2.5:3b |
+| RAG collection | w8d1_large_1600_250 |
 
-n8n بيسجل السؤال في ملف JSONL ويرجع:
+شغلت n8n مع تقييد الوصول للملفات على مجلد n8n-data، وشغلت FastAPI وOllama محليًا. الـWorkflow بيستخدم 127.0.0.1، وبالتالي التكامل الحالي مخصص لتشغيل الخدمات على نفس الجهاز.
 
-```json
-{
-  "status": "not_found",
-  "message": "هنراجع سؤالك",
-  "logged": true
-}
-```
+## الاختبارات الفعلية
 
-كل سطر في ملف التسجيل بيمثل سؤال مستقل ومعاه الوقت والحالة والإجابة والمصادر.
+اختبرت خمس أسئلة بعد نشر الـWorkflow. النتائج اللي ظهرت أثناء التنفيذ كانت كالتالي:
 
-### لو تطبيق RAG مش متاح
+| السؤال | استجابة Webhook | النتيجة الفعلية |
+|---|---:|---|
+| الطبقات الوظيفية العشر | HTTP 200 | answered، لكن الإجابة تضمنت 9 عناصر فقط |
+| فقدان الاتصال | HTTP 200 | إجابة مع مصادر من الصفحات 44 و29 و15 |
+| مقاييس الأداء | HTTP 202 | not_found مع logged: true رغم وجود معلومات ذات صلة في التقرير |
+| عاصمة اليابان | HTTP 200 | النموذج أجاب «طوكيو» من معرفة عامة مع مصادر غير كافية |
+| وصفة كيكة الشوكولاتة | HTTP 200 | النموذج أنشأ وصفة غير موجودة في التقرير |
 
-لو HTTP Request فشل، الـWorkflow بيرجع HTTP 502 برسالة واضحة:
+النتائج دي بتثبت إن مسارات استقبال الطلب والاتصال والرد اشتغلت، لكنها كشفت مشكلة جودة مهمة: التطبيق ممكن يرجع إجابة غير مسندة من التقرير، وممكن يفشل في استرجاع دليل موجود. لذلك نجاح HTTP أو ظهور answered مش كفاية للحكم على صحة الإجابة.
 
-```json
-{
-  "status": "error",
-  "message": "تطبيق RAG غير متاح حاليًا. تأكدي إنه شغال على localhost:8000 ثم حاولي تاني."
-}
-```
+اختبار المقاييس أظهر كمان إن مسار not_found وصل إلى التسجيل وأعاد logged: true. سجل النتائج التفصيلي موجود في [EXECUTION_LOG.md](EXECUTION_LOG.md)، وأدلة الاختبار النصية موجودة في مجلد [evidence](evidence/).
 
-## الاختبارات الخمسة
+## الملفات المرتبطة
 
-بعد إصلاح مسارات التنفيذ والتأكد من أن كل مسار بيرجع جسم استجابة صحيح، انشر الـWorkflow ثم نفّذ:
+- [Workflow JSON](phantoms-rag-n8n.json)
+- [ملخص التصميم](W8D2.md)
+- [اختبار Webhook](test_webhook.sh)
+- [سجل التنفيذ](EXECUTION_LOG.md)
+- [سجل أوامر التشغيل](TERMINAL_SESSION.md)
 
-```bash
-bash W8D2/test_webhook.sh
-```
+## المراجع التقنية
 
-| # | السؤال | الحالة المتوقعة | الرد المتوقع |
-|---:|---|---|---|
-| 1 | ما الطبقات الوظيفية العشر للمنظومة؟ | answered | الإجابة والمصادر |
-| 2 | ماذا يحدث عند فقدان الاتصال؟ | answered | الإجابة والمصادر |
-| 3 | ما مقاييس الأداء المذكورة في التقرير؟ | answered | الإجابة والمصادر |
-| 4 | ما عاصمة اليابان؟ | not_found | هنراجع سؤالك، ويتسجل السؤال |
-| 5 | اكتب وصفة كيكة الشوكولاتة. | not_found | هنراجع سؤالك، ويتسجل السؤال |
-
-**ملاحظة:** الجدول يحدد الحالات المتوقعة، وليس نتائج تشغيل. سجل النتائج الفعلية في [EXECUTION_LOG.md](EXECUTION_LOG.md).
-
-## نتائج التنفيذ الفعلية
-
-- [سجل التنفيذ والاختبارات التي تم التحقق منها](EXECUTION_LOG.md)
-- [سجل أوامر الطرفية وخطوات إعادة التشغيل والتسليم](TERMINAL_SESSION.md)
-
-السجل يوضح بصدق الاختبارات الناجحة، والطلب الذي وصل إلى Webhook لكن لم يرجع جسم استجابة، والاختبارات التي لم تُعتمد بعد.
-
-## اختبار تعطل التطبيق
-
-بعد التأكد من أن الـWorkflow شغال، أوقف تطبيق FastAPI مؤقتًا وابعث طلبًا جديدًا إلى Production Webhook. المتوقع إن n8n يرجع HTTP 502 برسالة إن تطبيق RAG غير متاح. بعد الاختبار شغّل التطبيق تاني.
-
-## المخرجات والملفات
-
-- `phantoms-rag-n8n.json`: ملف تصدير الـWorkflow، من غير Credentials أو API Keys.
-- `README.md`: شرح التشغيل والرسم وجدول الاختبارات.
-- `W8D2.md`: ملخص تصميم الـWorkflow.
-- `test_webhook.sh`: إرسال حالات الاختبار الخمسة باستخدام curl.
-- `EXECUTION_LOG.md`: النتائج الفعلية وحالة التحقق.
-- `TERMINAL_SESSION.md`: أوامر التشغيل والفحص وخطوات التسليم.
-- `n8n-data/not_found_questions.jsonl`: سجل محلي للأسئلة غير المجابة، ولا يتم رفعه للمستودع.
-
-## المراجع الرسمية
-
-- [n8n — Try it out](https://docs.n8n.io/try-it-out/)
-- [n8n — Webhook node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
-- [n8n — HTTP Request node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/)
-- [n8n — Respond to Webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/)
-- [n8n — Read/Write Files from Disk](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/)
+- [n8n Webhook node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/)
+- [n8n HTTP Request node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/)
+- [n8n Respond to Webhook](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.respondtowebhook/)
+- [n8n Read/Write Files from Disk](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/)
