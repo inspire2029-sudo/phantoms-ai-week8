@@ -45,3 +45,11 @@ python -m pip install -r requirements.txt
 ~~~
 
 تفاصيل تشغيل كل جزء ونتائج التحقق موجودة في ملفات W8D1 وW8D2 المرتبطة فوق.
+
+## W8D3 — تقييم جودة RAG
+
+جهزت Golden Dataset من 20 سؤال، وسكريبت لتقييم Retrieval وGeneration وFaithfulness ومعدل الامتناع الصحيح، مع مقارنة إعدادَي Top-k=3 وTop-k=5.
+
+- [ملف تقييم W8D3 ونتائج المقارنة](W8D3/README.md)
+- [Golden Dataset — 20 سؤال](W8D3/golden_dataset.json)
+- [سكريبت التقييم الآلي](W8D3/evaluate_rag.py)
