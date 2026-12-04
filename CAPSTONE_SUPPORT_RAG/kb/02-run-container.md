@@ -1,0 +1,3 @@
+# Run and inspect a container
+Use docker run to create and start a container. The -d option runs it in the background; --name assigns a stable name; -p HOST:CONTAINER publishes a container port on the host; -e sets an environment variable. Use docker ps for running containers, docker ps -a for all containers, docker logs NAME to read output, and docker exec -it NAME sh to run a command inside a running container. Stop with docker stop and restart with docker start. Removing a container with docker rm deletes its writable layer.
+Source: https://docs.docker.com/learn/content/run-your-first-container/

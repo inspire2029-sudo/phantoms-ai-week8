@@ -1,0 +1,3 @@
+# Health checks
+A Docker health check tests whether a container is functioning, beyond whether its main process is still running. In a Dockerfile use HEALTHCHECK CMD command, optionally configuring --interval, --timeout, --start-period, and --retries. Exit code 0 indicates success; exit code 1 indicates an unhealthy result. A container with a health check has starting, healthy, or unhealthy health status. In Compose, depends_on with condition: service_healthy can delay a dependent service until the dependency passes its health check.
+Source: https://docs.docker.com/reference/dockerfile/#healthcheck

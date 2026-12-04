@@ -1,0 +1,24 @@
+{
+  "questions": [
+    {"id":"D01","type":"direct","question":"What is a Docker image?","expected_terms":["read-only template"],"source":"01-images-and-containers.md","answerable":true},
+    {"id":"D02","type":"direct","question":"What does docker run do?","expected_terms":["create","start"],"source":"02-run-container.md","answerable":true},
+    {"id":"D03","type":"direct","question":"Does EXPOSE publish a port to the host?","expected_terms":["does not publish"],"source":"03-dockerfile.md","answerable":true},
+    {"id":"D04","type":"direct","question":"Which Dockerfile instruction selects the base image?","expected_terms":["FROM"],"source":"03-dockerfile.md","answerable":true},
+    {"id":"D05","type":"direct","question":"How do I see logs for a container?","expected_terms":["docker logs"],"source":"02-run-container.md","answerable":true},
+    {"id":"D06","type":"direct","question":"What is a named Docker volume used for?","expected_terms":["persist","data"],"source":"05-volumes.md","answerable":true},
+    {"id":"D07","type":"direct","question":"What does docker compose down remove?","expected_terms":["containers","networks"],"source":"09-compose.md","answerable":true},
+    {"id":"D08","type":"direct","question":"What does healthcheck status unhealthy mean?","expected_terms":["unhealthy","health check"],"source":"10-healthcheck.md","answerable":true},
+    {"id":"M01","type":"multi_chunk","question":"I need to edit source code live and keep database files after replacing a container. Which mount types should I use?","expected_terms":["bind mount","volume"],"source":"05-volumes.md;06-bind-mounts.md","answerable":true},
+    {"id":"M02","type":"multi_chunk","question":"How do I make a web service reachable from my laptop and from another service on a custom network?","expected_terms":["publish","bridge network"],"source":"07-networking.md;08-port-publishing.md","answerable":true},
+    {"id":"M03","type":"multi_chunk","question":"How can Compose wait for Redis to be ready before starting my app?","expected_terms":["service_healthy","healthcheck"],"source":"09-compose.md;10-healthcheck.md","answerable":true},
+    {"id":"M04","type":"multi_chunk","question":"What is the difference between a container image, a running container, and its writable layer?","expected_terms":["image","container","writable layer"],"source":"01-images-and-containers.md;02-run-container.md","answerable":true},
+    {"id":"A01","type":"ambiguous","question":"My app is not reachable. What should I check first?","expected_terms":["port","publish"],"source":"08-port-publishing.md","answerable":true},
+    {"id":"A02","type":"ambiguous","question":"My data disappeared after cleanup. How do I prevent that?","expected_terms":["volume","persist"],"source":"05-volumes.md","answerable":true},
+    {"id":"A03","type":"ambiguous","question":"The container says it is running, but the service is broken. How can I detect that?","expected_terms":["healthcheck","healthy"],"source":"10-healthcheck.md","answerable":true},
+    {"id":"A04","type":"ambiguous","question":"Why can't my container see a file from my project folder?","expected_terms":["build context","bind mount"],"source":"04-build-context.md;06-bind-mounts.md","answerable":true},
+    {"id":"U01","type":"unanswerable","question":"How much does Docker Business cost per seat in Egypt?","expected_terms":[],"source":"","answerable":false},
+    {"id":"U02","type":"unanswerable","question":"Can Docker guarantee zero downtime for every deployment?","expected_terms":[],"source":"","answerable":false},
+    {"id":"U03","type":"unanswerable","question":"What is the exact CPU usage of my laptop right now?","expected_terms":[],"source":"","answerable":false},
+    {"id":"U04","type":"unanswerable","question":"Which private registry credentials are configured on my machine?","expected_terms":[],"source":"","answerable":false}
+  ]
+}

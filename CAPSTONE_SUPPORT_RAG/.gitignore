@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+chroma_db/
+results/*.csv
+results/*.json
+!results/.gitkeep

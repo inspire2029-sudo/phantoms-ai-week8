@@ -1,0 +1,3 @@
+# Dockerfile fundamentals
+A Dockerfile is a text file containing ordered instructions used to build an image. FROM selects a base image; WORKDIR sets the working directory; COPY transfers files from the build context; RUN executes build-time commands; ENV sets environment variables; EXPOSE documents a listening port but does not publish it; CMD supplies a default command; ENTRYPOINT configures the executable. A Dockerfile must begin with FROM, except for permitted parser directives, comments, and globally scoped ARG instructions. Prefer explicit, reproducible build instructions.
+Source: https://docs.docker.com/reference/dockerfile/

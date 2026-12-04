@@ -1,0 +1,3 @@
+# Docker container networking
+User-defined bridge networks allow containers on the same network to communicate and resolve each other by container name. Create one with docker network create NAME and attach containers with --network NAME. Container ports on a bridge network are generally reachable by peers on that network. To make a container port reachable from outside the host, publish it with -p HOST_PORT:CONTAINER_PORT. EXPOSE in a Dockerfile is documentation and does not publish a port. Inspect networks with docker network ls and docker network inspect.
+Source: https://docs.docker.com/engine/network/
