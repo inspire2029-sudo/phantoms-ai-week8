@@ -159,7 +159,15 @@ def run_configuration(questions: list[dict[str, Any]], top_k: int) -> list[dict[
             "manual_faithfulness": "",
             "manual_notes": "",
         })
-        print(f"[{top_k=}] {item['id']} retrieval_hit={retrieval_hit} abstained={abstained}", flush=True)
+        # Persist completed rows immediately so an interrupted/slow local
+        # evaluation does not lose all progress.
+        checkpoint_path = RESULTS_DIR / f"checkpoint_top_k_{top_k}.csv"
+        write_csv(rows, checkpoint_path)
+        print(
+            f"[{top_k=}] {item['id']} retrieval_hit={retrieval_hit} "
+            f"abstained={abstained} checkpoint={checkpoint_path}",
+            flush=True,
+        )
     return rows
 
 
