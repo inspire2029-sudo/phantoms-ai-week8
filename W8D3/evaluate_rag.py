@@ -105,7 +105,9 @@ def run_configuration(questions: list[dict[str, Any]], top_k: int) -> list[dict[
         selected = hits[:top_k]
         expected_pages = set(item["source_pages"])
         retrieved_pages = [int(hit["page"]) for hit in selected]
-        retrieval_hit = bool(expected_pages.intersection(retrieved_pages)) if item["answerable"] else None
+        matched_pages = expected_pages.intersection(retrieved_pages)
+        retrieval_hit = (expected_pages.issubset(set(retrieved_pages))) if item["answerable"] else None
+        retrieval_page_recall = (len(matched_pages) / len(expected_pages)) if expected_pages else None
         context = "\n\n".join(
             f"[page={hit['page']} file={hit['file']}]\n{hit['text']}"
             for hit in selected
@@ -123,6 +125,15 @@ def run_configuration(questions: list[dict[str, Any]], top_k: int) -> list[dict[
             "llm_correctness": "incorrect", "llm_faithfulness": "unfaithful",
             "llm_reason": generation_error,
         }
+        if not item["answerable"] and not abstained:
+            failure_diagnosis = "abstention_failure"
+        elif item["answerable"] and not retrieval_hit:
+            failure_diagnosis = "retrieval_failure"
+        elif item["answerable"] and retrieval_hit and llm["llm_correctness"] != "correct":
+            failure_diagnosis = "generation_failure"
+        else:
+            failure_diagnosis = "no_obvious_failure"
+
         rows.append({
             "config": f"top_k_{top_k}",
             "top_k": top_k,
@@ -135,6 +146,8 @@ def run_configuration(questions: list[dict[str, Any]], top_k: int) -> list[dict[
             "gold_pages": ",".join(map(str, item["source_pages"])),
             "retrieved_pages": ",".join(map(str, retrieved_pages)),
             "retrieval_hit": retrieval_hit,
+            "retrieval_page_recall": retrieval_page_recall,
+            "failure_diagnosis": failure_diagnosis,
             "generated_answer": answer,
             "abstained": abstained,
             "correct_idk": correct_idk,
@@ -224,6 +237,14 @@ def main() -> int:
             f"| {item['correct_idk_rate']} ({item['correct_idk_count']}/{item['unanswerable_questions']}) "
             f"| {item['llm_correct_rate']} | {item['llm_faithfulness_rate']} |"
         )
+    worst = sorted(
+        [row for row in all_rows if row["failure_diagnosis"] != "no_obvious_failure"],
+        key=lambda row: (row["failure_diagnosis"] == "generation_failure", row["retrieval_page_recall"] or 0),
+    )[:3]
+    print("\n=== TOP 3 FAILURE CANDIDATES (initial automatic triage) ===")
+    for row in worst:
+        print(f"- {row['config']} / {row['id']}: {row['failure_diagnosis']} | gold={row['gold_pages']} | retrieved={row['retrieved_pages']}")
+
     print(f"\n[RESULTS] {detail_path}")
     print(f"[SUMMARY] {summary_path}")
     print(f"[MANUAL REVIEW] {review_path}")
