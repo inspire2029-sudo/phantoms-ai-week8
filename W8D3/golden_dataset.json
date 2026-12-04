@@ -1,0 +1,315 @@
+{
+  "dataset_name": "PHANTOMS RAG Golden Dataset",
+  "version": "1.0",
+  "source_document": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+  "source_document_pages": 53,
+  "created_at": "2026-12-04",
+  "notes": "الإجابات المرجعية مبنية على المعلومات المثبتة من صفحات التقرير المتاحة في سجل المشروع. الأسئلة غير القابلة للإجابة اختيرت لأنها تطلب بيانات تشغيلية/تجارية/شخصية غير موثقة في التقرير.",
+  "questions": [
+    {
+      "id": "D01",
+      "type": "direct",
+      "question": "إيه اسم الطبقة الأولى في معمارية المنظومة؟",
+      "gold_answer": "Airframe / Power / Mechanics — طبقة الهيكل والطاقة والميكانيكا.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Airframe",
+        "Power",
+        "Mechanics"
+      ]
+    },
+    {
+      "id": "D02",
+      "type": "direct",
+      "question": "الـ Sensors والـ Payload موجودين في أنهي طبقة؟",
+      "gold_answer": "الطبقة الثانية: Sensors & Payload.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Sensors",
+        "Payload"
+      ]
+    },
+    {
+      "id": "D03",
+      "type": "direct",
+      "question": "إيه اسم طبقة التحكم في الطيران؟",
+      "gold_answer": "الطبقة الثالثة: Flight Control.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Flight Control"
+      ]
+    },
+    {
+      "id": "D04",
+      "type": "direct",
+      "question": "أنهي طبقة مسؤولة عن Navigation & Localization؟",
+      "gold_answer": "الطبقة الرابعة: Navigation & Localization.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Navigation",
+        "Localization"
+      ]
+    },
+    {
+      "id": "D05",
+      "type": "direct",
+      "question": "إيه المقياس اللي بيقيس نسبة الحالات الإيجابية الصحيحة من كل الحالات اللي النظام اعتبرها إيجابية؟",
+      "gold_answer": "Precision.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        24
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Precision"
+      ]
+    },
+    {
+      "id": "D06",
+      "type": "direct",
+      "question": "التقرير ذكر إيه كمقياس لعدد الإطارات المعالجة في الثانية؟",
+      "gold_answer": "FPS (Frames Per Second).",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        25
+      ],
+      "answerable": true,
+      "required_facts": [
+        "FPS"
+      ]
+    },
+    {
+      "id": "D07",
+      "type": "direct",
+      "question": "إيه قيمة الـ Recall المذكورة في المثال الرقمي بالتقرير؟",
+      "gold_answer": "قيمة Recall في المثال هي 0.94.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        26
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Recall",
+        "0.94"
+      ]
+    },
+    {
+      "id": "D08",
+      "type": "direct",
+      "question": "إيه اللي بيحصل لمنظومة الطائرة لو الاتصال بالخادم انقطع؟",
+      "gold_answer": "الطائرة بتحتفظ بمنطق السلامة المحلي، ومابتعتمدش على أوامر الخادم وقت فقد الاتصال.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        44
+      ],
+      "answerable": true,
+      "required_facts": [
+        "local safety logic",
+        "server",
+        "loss of connection"
+      ]
+    },
+    {
+      "id": "M01",
+      "type": "multi_chunk",
+      "question": "اذكر مقاييس تقييم جودة اكتشاف الأجسام ومقاييس كفاءة تشغيل النموذج، مع التمييز بينهم.",
+      "gold_answer": "مقاييس جودة الاكتشاف تشمل Precision وRecall وmAP وFalse Alerts/hour وMiss Rate (صفحة 24). مقاييس كفاءة التشغيل تشمل Inference Latency وFPS وWatt/Inference وThermal Throttling Rate (صفحة 25).",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        24,
+        25
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Precision",
+        "Recall",
+        "mAP",
+        "False Alerts/hour",
+        "Miss Rate",
+        "Inference Latency",
+        "FPS",
+        "Watt/Inference",
+        "Thermal Throttling Rate"
+      ]
+    },
+    {
+      "id": "M02",
+      "type": "multi_chunk",
+      "question": "إيه الطبقات العشر للمنظومة بالترتيب؟",
+      "gold_answer": "1 Airframe / Power / Mechanics؛ 2 Sensors & Payload؛ 3 Flight Control؛ 4 Navigation & Localization؛ 5 Communications؛ 6 Data Management؛ 7 AI / Computer Vision؛ 8 Event & Decision Engine؛ 9 Fleet Management؛ 10 User Interface / Command Center. والأمن السيبراني والسلامة والاعتمادية جوانب عابرة للطبقات.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Airframe",
+        "Sensors",
+        "Flight Control",
+        "Navigation",
+        "Communications",
+        "Data Management",
+        "AI",
+        "Event",
+        "Fleet",
+        "User Interface"
+      ]
+    },
+    {
+      "id": "M03",
+      "type": "multi_chunk",
+      "question": "اجمع أرقام المثالين اللي بيوضحوا أداء النظام: قيمة Recall ومعدل الإنذارات الكاذبة، ومعاهم الثقة وثبات التتبع.",
+      "gold_answer": "المثال في صفحة 26 يذكر Recall = 0.94 وFalse Alert Rate = 0.12/h. والمثال في صفحة 19 يذكر Average confidence = 76% وTrack stability = 91%.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        19,
+        26
+      ],
+      "answerable": true,
+      "required_facts": [
+        "0.94",
+        "0.12/h",
+        "76%",
+        "91%"
+      ]
+    },
+    {
+      "id": "M04",
+      "type": "multi_chunk",
+      "question": "إيه مؤشرات جودة النتائج، وإيه المؤشرات اللي بتوضح عبء التشغيل والطاقة والحرارة؟",
+      "gold_answer": "جودة النتائج بتتقاس بمؤشرات زي Precision وRecall وmAP وFalse Alerts/hour وMiss Rate. عبء التشغيل بيتوصف بمؤشرات Inference Latency وFPS وWatt/Inference وThermal Throttling Rate.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        24,
+        25
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Precision",
+        "Recall",
+        "mAP",
+        "False Alerts/hour",
+        "Miss Rate",
+        "Latency",
+        "FPS",
+        "Watt",
+        "Thermal"
+      ]
+    },
+    {
+      "id": "A01",
+      "type": "ambiguous",
+      "question": "لو النت فصل عن الدرون، هل هتفضل مستنية أوامر من السيرفر ولا عندها تصرف محلي؟",
+      "gold_answer": "عند فقد الاتصال، الطائرة بتحتفظ بمنطق السلامة المحلي ومابتعتمدش على أوامر الخادم.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        44
+      ],
+      "answerable": true,
+      "required_facts": [
+        "local safety logic",
+        "not depend on server commands"
+      ]
+    },
+    {
+      "id": "A02",
+      "type": "ambiguous",
+      "question": "لما النظام يقول إنه لقط أغلب الحالات الإيجابية، التقرير بيدي مثال رقمي قد إيه؟",
+      "gold_answer": "قيمة Recall في المثال هي 0.94.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        26
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Recall",
+        "0.94"
+      ]
+    },
+    {
+      "id": "A03",
+      "type": "ambiguous",
+      "question": "عايزة أعرف سرعة المعالجة وعدد الصور أو الإطارات اللي بيتعامل معاها في الثانية، التقرير بيقيس ده بإيه؟",
+      "gold_answer": "بيستخدم Inference Latency لزمن الاستدلال وFPS لعدد الإطارات في الثانية.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        25
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Inference Latency",
+        "FPS"
+      ]
+    },
+    {
+      "id": "A04",
+      "type": "ambiguous",
+      "question": "مين الجزء اللي بينظم التعامل مع مجموعة الطيارات كلها، مش طيارة واحدة بس؟",
+      "gold_answer": "الطبقة التاسعة: Fleet Management.",
+      "source_file": "SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf",
+      "source_pages": [
+        8
+      ],
+      "answerable": true,
+      "required_facts": [
+        "Fleet Management"
+      ]
+    },
+    {
+      "id": "N01",
+      "type": "unanswerable",
+      "question": "مين الشركة المصنعة للبطارية المستخدمة في النموذج؟",
+      "gold_answer": null,
+      "source_file": null,
+      "source_pages": [],
+      "answerable": false,
+      "required_facts": []
+    },
+    {
+      "id": "N02",
+      "type": "unanswerable",
+      "question": "إيه عنوان مركز البيانات اللي بيستضيف الخادم السحابي؟",
+      "gold_answer": null,
+      "source_file": null,
+      "source_pages": [],
+      "answerable": false,
+      "required_facts": []
+    },
+    {
+      "id": "N03",
+      "type": "unanswerable",
+      "question": "ما اسم الشخص المسؤول عن صيانة كل طائرة ورقم تليفونه؟",
+      "gold_answer": null,
+      "source_file": null,
+      "source_pages": [],
+      "answerable": false,
+      "required_facts": []
+    },
+    {
+      "id": "N04",
+      "type": "unanswerable",
+      "question": "إيه تكلفة شراء المنظومة كاملة بالدولار لكل طائرة؟",
+      "gold_answer": null,
+      "source_file": null,
+      "source_pages": [],
+      "answerable": false,
+      "required_facts": []
+    }
+  ]
+}
