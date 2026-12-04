@@ -37,7 +37,7 @@ def load_pages() -> tuple[list[dict[str, object]], int]:
     pages: list[dict[str, object]] = []
     for page_number, page in enumerate(reader.pages, start=1):
         text = unicodedata.normalize("NFC", page.extract_text() or "")
-        text = re.sub(r"[\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\ufeff]", "", text)
+        text = re.sub(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "", text)
         text = re.sub(r"[ \\t]+", " ", text)
         text = re.sub(r"\\n{3,}", "\\n\\n", text).strip()
         if text:
