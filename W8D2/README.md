@@ -51,12 +51,15 @@ npm --version
 للتجربة المحلية من غير تثبيت دائم:
 
 ```bash
-npx n8n
+cd ~/Projects/phantoms-ai-week8
+N8N_RESTRICT_FILE_ACCESS_TO="/home/aya_hassan/Projects/phantoms-ai-week8/n8n-data" npx n8n
 ```
 
 افتح:
 
 `http://localhost:5678`
+
+من المهم تشغيل n8n بنفس متغير السماح لمجلد `n8n-data` لأن n8n 2.x بيقيّد افتراضيًا وصول عقد الملفات للمسارات المحلية. راجع [التوثيق الرسمي لعقدة الملفات](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
 
 ### 3. تجهيز ملف تسجيل الأسئلة
 
@@ -76,30 +79,40 @@ mkdir -p n8n-data
 
 لو مكان المستودع مختلف، عدّل `File Path and Name` في Node باسم `Append question to local log` قبل التفعيل.
 
-### 4. تشغيل تطبيق W8D1
+### 4. تشغيل Ollama
+
+```bash
+sudo systemctl start ollama
+ollama list
+curl -i --max-time 5 http://127.0.0.1:11434/api/tags
+```
+
+تأكد إن النموذج `qwen2.5:3b` ظاهر. التطبيق مضبوط افتراضيًا على `http://127.0.0.1:11434/api/chat`.
+
+### 5. تشغيل تطبيق W8D1
 
 في Terminal منفصل، من جذر المستودع:
 
 ```bash
-source .venv/bin/activate
-uvicorn W8D1.app:app --host 127.0.0.1 --port 8000
+cd ~/Projects/phantoms-ai-week8
+.venv/bin/uvicorn W8D1.app:app --host 127.0.0.1 --port 8000
 ```
 
 اختبر جاهزية التطبيق:
 
 ```bash
-curl -sS http://127.0.0.1:8000/health
+curl -i http://127.0.0.1:8000/health
 ```
 
-### 5. استيراد الـWorkflow
+### 6. استيراد الـWorkflow
 
 1. من n8n افتح قائمة Workflows.
 2. اختار Import from File.
 3. استورد `W8D2/phantoms-rag-n8n.json`.
 4. راجع مسار ملف التسجيل في Node الخاصة بالـlogging.
-5. احفظ الـWorkflow وفعّله.
+5. احفظ الـWorkflow.
 
-رابط الـWebhook بعد التفعيل:
+رابط الـWebhook بعد النشر:
 
 `http://127.0.0.1:5678/webhook/phantoms-rag-question`
 
@@ -146,7 +159,7 @@ n8n بيسجل السؤال في ملف JSONL ويرجع:
 
 ### لو تطبيق RAG مش متاح
 
-لو HTTP Request فشل، الـWorkflow بيرجع HTTP 502 بدل ما يسيب الطلب من غير رد:
+لو HTTP Request فشل، الـWorkflow بيرجع HTTP 502 برسالة واضحة:
 
 ```json
 {
@@ -157,7 +170,7 @@ n8n بيسجل السؤال في ملف JSONL ويرجع:
 
 ## الاختبارات الخمسة
 
-شغّلي الـWorkflow بعد تفعيله، وبعدها نفّذي:
+بعد إصلاح مسارات التنفيذ والتأكد من أن كل مسار بيرجع جسم استجابة صحيح، انشر الـWorkflow ثم نفّذ:
 
 ```bash
 bash W8D2/test_webhook.sh
@@ -171,17 +184,27 @@ bash W8D2/test_webhook.sh
 | 4 | ما عاصمة اليابان؟ | not_found | هنراجع سؤالك، ويتسجل السؤال |
 | 5 | اكتب وصفة كيكة الشوكولاتة. | not_found | هنراجع سؤالك، ويتسجل السؤال |
 
-**حالة التنفيذ:** دي حالات الاختبار المحددة قبل التشغيل. نتائج التنفيذ الفعلية وأكواد HTTP لازم تتسجل بعد تشغيل الـWorkflow على الجهاز؛ مش بسجل أي نتيجة على إنها نجحت قبل ظهورها من curl.
+**ملاحظة:** الجدول يحدد الحالات المتوقعة، وليس نتائج تشغيل. سجل النتائج الفعلية في [EXECUTION_LOG.md](EXECUTION_LOG.md).
+
+## نتائج التنفيذ الفعلية
+
+- [سجل التنفيذ والاختبارات التي تم التحقق منها](EXECUTION_LOG.md)
+- [سجل أوامر الطرفية وخطوات إعادة التشغيل والتسليم](TERMINAL_SESSION.md)
+
+السجل يوضح بصدق الاختبارات الناجحة، والطلب الذي وصل إلى Webhook لكن لم يرجع جسم استجابة، والاختبارات التي لم تُعتمد بعد.
 
 ## اختبار تعطل التطبيق
 
-بعد التأكد إن الـWorkflow شغال، أوقف تطبيق FastAPI مؤقتًا وابعث طلب جديد. المتوقع إن n8n يرجع HTTP 502 برسالة إن تطبيق RAG غير متاح. بعد الاختبار شغّل التطبيق تاني.
+بعد التأكد من أن الـWorkflow شغال، أوقف تطبيق FastAPI مؤقتًا وابعث طلبًا جديدًا إلى Production Webhook. المتوقع إن n8n يرجع HTTP 502 برسالة إن تطبيق RAG غير متاح. بعد الاختبار شغّل التطبيق تاني.
 
 ## المخرجات والملفات
 
 - `phantoms-rag-n8n.json`: ملف تصدير الـWorkflow، من غير Credentials أو API Keys.
 - `README.md`: شرح التشغيل والرسم وجدول الاختبارات.
+- `W8D2.md`: ملخص تصميم الـWorkflow.
 - `test_webhook.sh`: إرسال حالات الاختبار الخمسة باستخدام curl.
+- `EXECUTION_LOG.md`: النتائج الفعلية وحالة التحقق.
+- `TERMINAL_SESSION.md`: أوامر التشغيل والفحص وخطوات التسليم.
 - `n8n-data/not_found_questions.jsonl`: سجل محلي للأسئلة غير المجابة، ولا يتم رفعه للمستودع.
 
 ## المراجع الرسمية
