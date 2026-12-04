@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.8, pytest-9.2.0, pluggy-1.7.0 -- /home/aya_hassan/Projects/phantoms-ai-week8/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/aya_hassan/Projects/phantoms-ai-week8
+plugins: anyio-4.16.0
+collecting ... collected 5 items
+
+W8D1/tests/test_app.py::test_empty_question_returns_validation_error PASSED [ 20%]
+W8D1/tests/test_app.py::test_no_relevant_chunks_returns_not_found PASSED [ 40%]
+W8D1/tests/test_app.py::test_answer_includes_source_file_and_page PASSED [ 60%]
+W8D1/tests/test_app.py::test_ollama_connection_failure_returns_clear_error PASSED [ 80%]
+W8D1/tests/test_app.py::test_model_timeout_returns_clear_error PASSED    [100%]
+
+=============================== warnings summary ===============================
+.venv/lib64/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128
+  /home/aya_hassan/Projects/phantoms-ai-week8/.venv/lib64/python3.14/site-packages/chromadb/telemetry/opentelemetry/__init__.py:128: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead
+    if asyncio.iscoroutinefunction(f):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 5 passed, 1 warning in 1.70s =========================

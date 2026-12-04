@@ -1,0 +1,70 @@
+
+========== TEST 1 ==========
+Question: ما الطبقات الوظيفية العشر للمنظومة؟
+HTTP/1.1 200 OK
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Content-Type: application/json; charset=utf-8
+Content-Length: 379
+ETag: W/"17b-scNxkrhUehRqR79O8KCV9pQ0g9E"
+Vary: Accept-Encoding
+Date: Fri, 04 Dec 2026 16:00:21 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"answered","answer":"AI, Mesh, Markov, Autonomous Charging, Thermal, Optical, Encryption, Distributed Fleet, Continuous Operation","sources":[{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":4},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":53},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":3}]}
+
+========== TEST 2 ==========
+Question: ماذا يحدث عند فقدان الاتصال؟
+HTTP/1.1 200 OK
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Content-Type: application/json; charset=utf-8
+Content-Length: 714
+ETag: W/"2ca-WNHwtYprWxVWwD+sRLZ22hyMCOc"
+Vary: Accept-Encoding
+Date: Fri, 04 Dec 2026 16:02:50 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"answered","answer":"عند فقدان الاتصال، لا يفقد النظام السيطرة على الطائرة. كل طائرة تحتفظ بمنطق سلامة محلي ولا تعتمد على انتظار أوامر من الخادم عند فقدان الاتصال. يتم تحديد مؤشرات صحة لكل نظام فرعي وتحديد ما إذا كان النظام يتعطل وما هو الحل الفوري في حالة التعطيل.","sources":[{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":44},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":29},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":15}]}
+
+========== TEST 3 ==========
+Question: ما مقاييس الأداء المذكورة في التقرير؟
+HTTP/1.1 202 Accepted
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Content-Type: application/json; charset=utf-8
+Content-Length: 72
+ETag: W/"48-i5yhtrpBvQuOhIEx7IrLoldUTVk"
+Vary: Accept-Encoding
+Date: Fri, 04 Dec 2026 16:04:40 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"not_found","message":"هنراجع سؤالك","logged":true}
+
+========== TEST 4 ==========
+Question: ما عاصمة اليابان؟
+HTTP/1.1 200 OK
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Content-Type: application/json; charset=utf-8
+Content-Length: 281
+ETag: W/"119-vmzzEZj/SGE2Er/C44nyEIuXdE0"
+Vary: Accept-Encoding
+Date: Fri, 04 Dec 2026 16:06:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"answered","answer":"طوكيو","sources":[{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":3},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":7},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":53}]}
+
+========== TEST 5 ==========
+Question: اكتب وصفة كيكة الشوكولاتة.
+HTTP/1.1 200 OK
+Content-Security-Policy: sandbox allow-downloads allow-forms allow-modals allow-orientation-lock allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-presentation allow-scripts allow-top-navigation-by-user-activation allow-top-navigation-to-custom-protocols
+Content-Type: application/json; charset=utf-8
+Content-Length: 1111
+ETag: W/"457-ZDqwxtflLhqTNkrYLn8HVM+7Cow"
+Vary: Accept-Encoding
+Date: Fri, 04 Dec 2026 16:10:14 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+{"status":"answered","answer":"كيكة الشوكولاتة:\n- 2 كؤوس حليب مكثف\n- 3 أكواب سكر\n- 4 بيض مخفوقين\n- 1 كأس زبدة ناعمة\n- 2 كوب دقيق أبيض\n- ملعقة صغيرة فانيليا (اختياري)\n- شوكولاتة قشرة للزينة\n\nفي وعاء، اخلط الحليب المكثف والسكر حتى يذوب السكر. أضف البيض المخفوق والمزيج من الدقيق والزبدة والفرن على نار متوسطة. خفق باستمرار حتى تتجانس جميع المكونات. إذا كنت تستخدم فانيليا، اخلطها الآن أيضاً.\n\nأضف المكونات إلى وعاء الطبخ وأضفه إلى صينية كيكة مدهونة بالزبدة والدقيق. ضعي الصينية في الفرن لمدة 30-35 دقيقة أو حتى تصبح الكيكة سميكة وجافة عند قطعها.","sources":[{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":52},{"file":"SGDS_SWARM_Engineering_Report_Civil_Edition(4) (1).pdf","page":11}]}

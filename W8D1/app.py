@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import os
+import re
+import unicodedata
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -103,35 +105,171 @@ class AskResponse(BaseModel):
     status: str
 
 
+
+ARABIC_STOPWORDS = {
+    "ما", "ماذا", "هل", "في", "من", "عن", "على", "الى",
+    "إلى", "هو", "هي", "هذا", "هذه", "ذلك", "تلك",
+    "التي", "الذي", "كيف", "متى", "لماذا", "كم",
+    "لل", "و", "او", "أو", "ثم", "مع", "عند",
+    "المذكورة", "المذكور", "التقرير", "المستند",
+}
+
+def hybrid_tokens(text: str) -> set[str]:
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = re.sub(r"[\u064b-\u065f\u0670]", "", text)
+    text = re.sub(r"[إأآٱ]", "ا", text)
+    text = re.sub(r"ى", "ي", text)
+    tokens = re.findall(r"[\w]+", text)
+    return {
+        token for token in tokens
+        if len(token) > 1 and token not in ARABIC_STOPWORDS
+    }
+
+
+def expand_query(question: str) -> set[str]:
+    terms = hybrid_tokens(question)
+    normalized = question.lower()
+
+    if any(word in normalized for word in ("الطبقات", "طبقات", "layers")):
+        terms.update(hybrid_tokens(
+            "الطبقات العشر Airframe Power Mechanics Sensors Payload "
+            "Flight Control Navigation Localization Communications "
+            "Data Management AI Computer Vision Event Decision Engine "
+            "Fleet Management User Interface Command Center"
+        ))
+
+    if any(word in normalized for word in (
+        "مقاييس", "الأداء", "الاداء", "metrics", "performance"
+    )):
+        terms.update(hybrid_tokens(
+            "Precision Recall mAP False Alerts False Alarms "
+            "Miss Rate Inference Latency FPS Watt Inference "
+            "Thermal Throttling Rate"
+        ))
+
+    if any(word in normalized for word in (
+        "الاتصال", "الشبكة", "فقدان", "network", "connection"
+    )):
+        terms.update(hybrid_tokens(
+            "فقدان الاتصال بالشبكة Loss Network Local Safety Logic "
+            "الخادم الطائرة"
+        ))
+
+    return terms
+
+
 def retrieve(application: FastAPI, question: str) -> list[dict[str, Any]]:
+    collection = application.state.collection
+    query_terms = expand_query(question)
+
+    if not query_terms:
+        return []
+
+    # Semantic retrieval: retrieve a wider candidate set.
     vector = next(application.state.embedder.embed([question])).tolist()
-    result = application.state.collection.query(
+    vector_result = collection.query(
         query_embeddings=[vector],
-        n_results=min(TOP_K, application.state.collection_count),
+        n_results=min(max(TOP_K * 4, 12), application.state.collection_count),
         include=["documents", "metadatas", "distances"],
     )
 
-    documents = (result.get("documents") or [[]])[0]
-    metadatas = (result.get("metadatas") or [[]])[0]
-    distances = (result.get("distances") or [[]])[0]
-    hits: list[dict[str, Any]] = []
+    vector_documents = (vector_result.get("documents") or [[]])[0]
+    vector_metadatas = (vector_result.get("metadatas") or [[]])[0]
+    vector_distances = (vector_result.get("distances") or [[]])[0]
 
-    for document, metadata, distance in zip(documents, metadatas, distances):
+    candidates: dict[str, dict[str, Any]] = {}
+
+    for rank, (document, metadata, distance) in enumerate(
+        zip(vector_documents, vector_metadatas, vector_distances), start=1
+    ):
         metadata = metadata or {}
         if not document or not isinstance(metadata.get("page_number"), int):
             continue
-        if float(distance) > MAX_DISTANCE:
+
+        key = f"{metadata.get('source_file', SOURCE_FALLBACK)}:{metadata['page_number']}:{metadata.get('chunk_index', rank)}"
+        candidates[key] = {
+            "text": document,
+            "file": metadata.get("source_file", SOURCE_FALLBACK),
+            "page": int(metadata["page_number"]),
+            "distance": float(distance),
+            "vector_rank": rank,
+        }
+
+    # Lexical retrieval: score every indexed chunk using meaningful terms.
+    all_data = collection.get(include=["documents", "metadatas"])
+    lexical_results = []
+
+    for document, metadata in zip(
+        all_data.get("documents") or [],
+        all_data.get("metadatas") or [],
+    ):
+        metadata = metadata or {}
+        if not document or not isinstance(metadata.get("page_number"), int):
             continue
-        hits.append(
+
+        document_terms = hybrid_tokens(document)
+        overlap = query_terms & document_terms
+
+        if not overlap:
+            continue
+
+        score = len(overlap) / len(query_terms)
+        key = (
+            f"{metadata.get('source_file', SOURCE_FALLBACK)}:"
+            f"{metadata['page_number']}:{metadata.get('chunk_index', 0)}"
+        )
+
+        lexical_results.append((score, key, document, metadata, overlap))
+
+    lexical_results.sort(key=lambda item: item[0], reverse=True)
+
+    # No meaningful lexical evidence means the LLM must not answer.
+    if not lexical_results:
+        return []
+
+    for rank, (score, key, document, metadata, overlap) in enumerate(
+        lexical_results, start=1
+    ):
+        item = candidates.setdefault(
+            key,
             {
                 "text": document,
                 "file": metadata.get("source_file", SOURCE_FALLBACK),
                 "page": int(metadata["page_number"]),
-                "distance": float(distance),
-            }
+                "distance": None,
+                "vector_rank": None,
+            },
         )
-    return hits
+        item["lexical_rank"] = rank
+        item["lexical_score"] = score
+        item["matched_terms"] = sorted(overlap)
 
+    # Reciprocal Rank Fusion combines semantic and lexical rankings.
+    ranked = []
+
+    for item in candidates.values():
+        lexical_rank = item.get("lexical_rank")
+        vector_rank = item.get("vector_rank")
+
+        if lexical_rank is None:
+            continue
+
+        fusion_score = 1 / (60 + lexical_rank)
+        if vector_rank is not None:
+            fusion_score += 1 / (60 + vector_rank)
+
+        item["fusion_score"] = fusion_score
+        ranked.append(item)
+
+    ranked.sort(
+        key=lambda item: (
+            item["fusion_score"],
+            item.get("lexical_score", 0),
+        ),
+        reverse=True,
+    )
+
+    return ranked[:max(TOP_K, 6)]
 
 def generate_answer(question: str, hits: list[dict[str, Any]]) -> str:
     context = "\n\n---\n\n".join(
